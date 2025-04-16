@@ -149,7 +149,7 @@ the pad id.
 
 A sketch of the anode event structure is shown here.
 
-![Schematic representation of the data members making the anode event.](https://github.com/SoLAr-Neutrinos/SOLAr-sim/blob/90-specilized-output/docs/figures/umls/SLAr-EventAnode.uml) |
+![Schematic representation of the data members making the anode event.](https://github.com/SoLAr-Neutrinos/SOLAr-sim/blob/90-specilized-output/docs/figures/umls/SLAr-EventAnode.png) |
 
 ## SOLAr Event Dictionaries
 
