@@ -26,6 +26,7 @@ Generators are composed and configured in a `json` file like this:
 where the field `type` indicates the specialized generator to be used and 
 `label` is a unique identifier for the generator. The `config` field is a
 dictionary of parameters, many of which are specific to the generator type.
+Many configuration examples can be found in `G4SOLAr/assets/macros`.
 
 ## General structure
 
