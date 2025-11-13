@@ -157,9 +157,12 @@ To be able to access the event information in an interactive ROOT session,
 one should load the shared libraries defining the event and configuration 
 objects. 
 These libraries are built when compiling `SOLAr-sim` and are installed in 
-the `G4SOLAR_INSTALL_DIR/lib` folder. During the installation process, 
-a `rootlogon.C` file loading the libraries is created in 
-`G4SOLAR_BASE_DIR/SOLArAnalysis`. In the same folder, one can
-find the script `test_output.C`, which can serve as an example for accessing
-simulated MC event. 
+the `SOLARSIM_INSTALL_DIR/lib` folder. During the installation process, 
+a `.rootrc` file loading the libraries is created in 
+`SOLARSIM_INSTALL_DIR`. Copy the `.rootrc` file in your working directory 
+to automatically load the `SOLAr-sim` event object libraries into your 
+root sessions. 
+As an example macro, one can use the script located in
+`/SOLArAnalysis/refactor_test_display.C`, which shows how to access
+the different simulation outputs. 
 

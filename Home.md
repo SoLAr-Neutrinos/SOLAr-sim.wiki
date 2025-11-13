@@ -9,7 +9,7 @@ integrating photosensitive devices (SiPMs) for the detection of scintillation li
 
 ## Prerequisites
 
-- **Core:** `Geant4` `v11.0` and `v11.1.pXX`, **compiled without `MULTI_THREAD` support**, 
+- **Core:** `Geant4` `v11.0.pXX` and `v11.1.pXX`, **compiled without `MULTI_THREAD` support**, 
   `ROOT`
   and respective dependencies (`cmake`, `g++`, `gcc`)
 - **Physics**: `SOLAr-sim` integrates by default the `G4CASCADE` package
@@ -77,7 +77,7 @@ is advised to add the build directory to the executable PATH to be able to run
 the simulation more flexibly on your machine
 ```bash
 $ cd install
-$ export PATH=${PWD}:${PATH}
+$ export PATH=${PWD}:${PATH}/bin
 ```
 
 The `solar_sim` executable can take the following inputs:
