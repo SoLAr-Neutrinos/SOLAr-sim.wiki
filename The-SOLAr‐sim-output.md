@@ -166,3 +166,17 @@ As an example macro, one can use the script located in
 `/SOLArAnalysis/refactor_test_display.C`, which shows how to access
 the different simulation outputs. 
 
+If one wants to link the `SOLAr-sim` event libraries to a `cmake` project, 
+they can find the `SOLAr-sim` package via 
+```cmake
+find_package(SOLArSim REQUIRED)
+```
+having previously set the `CMAKE_PREFIX_PATH` to include the `SOLARSIM_INSTALL_DIR` folder.
+Then, link the libraries to your target with 
+```cmake
+target_link_libraries(your_target PRIVATE 
+    SOLARSIM::SLArReadoutSystemConfig
+    SOLARSIM::SLArMCTruth
+    SOLARSIM::SLArMCEventReadout
+    SOLARSIM::SLArGenRecords
+)
