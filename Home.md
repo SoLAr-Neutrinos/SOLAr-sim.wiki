@@ -139,10 +139,3 @@ consider citing this repository and the SoLAr project in your publications.
   url          = {https://github.com/SoLAr-Neutrinos/SOLAr-sim},
 }
 ```
-
-### Computing environment support
-
-#### CERN
-See the documentation of [**lx-solar**](https://github.com/SoLAr-Neutrinos/lx-solar), 
-a set of scripts and utilities setting the SoLAr environment on lxplus.
-
