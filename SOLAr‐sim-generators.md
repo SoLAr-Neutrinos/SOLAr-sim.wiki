@@ -28,6 +28,17 @@ where the field `type` indicates the specialized generator to be used and
 dictionary of parameters, many of which are specific to the generator type.
 Many configuration examples can be found in `G4SOLAr/assets/macros`.
 
+The generators `type` list if:
+
+- `particlegun`
+- `particlebomb`
+- `decay0`
+- `marley`
+- `external`
+- `genie`
+- `cry` *(only if compiled with `SLAR_CRY`)*
+- `radsrc` *(only if compiled with `SLAR_RADSRC`)*
+
 ## General structure
 
 Each specialized generator implements a common abstract base class 
@@ -35,10 +46,115 @@ Each specialized generator implements a common abstract base class
 The base class provides multiple abstract methods and contains dedicated generator
 for production of vertices and for the direction of the primary particles.
 
-| ![SOLAr-sim generators diagram](https://github.com/SoLAr-Neutrinos/SOLAr-sim/blob/90-specilized-output/docs/figures/umls/SLAr-AllGenerators.png)  |
+| ![SOLAr-sim generators diagram](https://github.com/SoLAr-Neutrinos/SOLAr-sim/blob/main/docs/figures/umls/SLAr-AllGenerators.png)  |
 | :--:                                                                         |
 | **Fig. 1** UML digram showing the structure of specialized primary generators. |
 
+This common configuration also defines the number of primaries to be generated via the `n_particles` key. Depending on the generator/source model, the total number of primaries can also be derived from:
+
+- `flux` (surface source normalization)
+- `specific_activity` (bulk/mass source normalization)
+
+In those cases, `n_particles` is not only a fixed explicit input, but can be inferred from geometry + exposure context.
+
+| Variable | Supported generators | Compatible vertex generators | Meaning |
+|---|---|---|---|
+| `n_particles` | All generators | Any | Fixed number of primaries |
+| `flux` | `SLArExternalGeneratorAction`, `SLArRadSrcGeneratorAction` | `SLArBoxSurfaceVertexGenerator`, `SLArGPSVertexGenerator` | Surface rate normalization (needs source area) |
+| `specific_activity` | `SLArPGunGeneratorAction`, `SLArDecay0GeneratorAction`, `SLArRadSrcGeneratorAction` | `SLArBulkVertexGenerator` | Activity-per-mass normalization (needs source mass) |
+
+## Common generator fields (`SLArBaseGenerator::SourceCommonConfig`)
+
+These fields are shared by generators calling `SourceCommonConfig(config, fConfig)`:
+
+### `n_particles` (optional)
+- **Type:** integer
+- Sets number of primaries directly.
+
+### `vertex_gen` (optional)
+- **Type:** object
+- Passed to `SetupVertexGenerator(...)`. See [Vertex Generators](#vertex-generators).
+
+### `direction` (optional)
+- **Type:** object
+- Passed to `SetupDirectionGenerator(...)`. See [Direction Generators](#direction-generators).
+
+### `energy` (optional, mode-dependent)
+- **Type:** object
+- Passed to `SourceEnergyConfig(...)`. See [Energy configuration](#energy-object-reference)
+
+---
+
+## `energy` object reference
+
+### Required key
+- `mode` (string): one of
+  - `"monoenergetic"` or `"mono"` 
+  - `"custom"` (used mostly by Marley generator)
+  - `"ext_spectrum"`
+
+If missing, configuration aborts.
+
+### Mode: `monoenergetic` / `mono`
+
+```json
+"energy": {
+  "mode": "mono",
+  "value": { "value": 5.0, "unit": "MeV" }
+}
+```
+
+### Mode: `custom`
+
+This mode contains all variables used in the built-in configuration of energy spectra used by MARLEY.
+
+```json
+"energy": {
+  "mode": "custom",
+  "label": "my_spectrum",
+  "Emin": 0.0,
+  "Emax": 10.0,
+  "temperature": 3.5,
+  "eta": 0.0,
+  "Emean": 4.2,
+  "beta": 2.0,
+  "E_bin_lefts": [0.0, 0.5, 1.0],
+  "energies": [0.5, 1.0, 1.5],
+  "weights": [1.0, 0.8, 0.2],
+  "prob_densities": [0.1, 0.05, 0.01],
+  "interpolation_rule": "linear"
+}
+```
+
+Required:
+- `label` (string). Possible values: `fermi-dirac`, `beta-fit`, `histogram`, `grid`
+
+Optional:
+- Scalars: `Emin`, `Emax`, `temperature`, `eta`, `Emean`, `beta`
+- Arrays: `E_bin_lefts`, `energies`, `weights`, `prob_densities`
+- `interpolation_rule` (string)
+
+All listed array fields must be JSON arrays if provided.
+
+### Mode: `ext_spectrum`
+
+```json
+"energy": {
+  "mode": "ext_spectrum",
+  "energy_distribution": {
+    "filename": "flux.root",
+    "objname": "hE",
+    "type": "TH1D"
+  },
+  "unit": "MeV"
+}
+```
+
+Required:
+- `energy_distribution` (object consumed by `spectrum_hist.Configure(...)`)
+
+Optional:
+- `unit` (string, parsed by `Unit2Val`)
 
 
 ## Vertex generators
@@ -233,9 +349,37 @@ to replicate the same direction settings defined in the GPS macro commands:
 
 ### Particle Gun
 
+Optional fields:
+- `particle` (string)
+- `specific_activity` (unit-aware scalar object, parsed by `ParseJsonVal`)
+
+Defaults if missing:
+- vertex generator: point
+- direction generator: fixed direction
+
+
 ### Particle Bomb
+Optional fields:
+- `particle` (string)
+
+Behavior:
+
+- default direction is isotropic
+- if a fixed-direction generator is configured, code reverts to isotropic with warning
 
 ### MARLEY
+Optional:
+- `neutrino` (string)
+- `reactions` (string or array of strings indicating MARLEY reaction files)
+- `target` object with:
+  - `nuclides` (array of int)
+  - `atom_fractions` (array of double)
+- `weight_flux` (bool)
+- `oscillogram` (object)
+
+Defaults if missing:
+- vertex: point
+- direction: fixed direction
 
 ### Decay0
 
